@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Stolte's Playoff Predictions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #adadad 0%, #5f917d 50%, #83f4dc 100%);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .bracket-container {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            overflow-x: auto;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .bracket {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            min-width: 1200px;
+            position: relative;
+            height: 700px;
+        }
+
+        .round {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            height: 100%;
+            position: relative;
+            width: 220px;
+        }
+
+        .round-title {
+            text-align: center;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            font-weight: bold;
+            color: #1a1a1a;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .matchups-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            height: calc(100% - 60px);
+            margin-top: 60px;
+        }
+
+        .matchup {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            margin: 5px 0;
+            backdrop-filter: blur(5px);
+        }
+
+        .team {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 8px 12px;
+            margin: 2px 0;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            color: white;
+            cursor: pointer;
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+        }
+
+        .team-logo {
+            width: 35px;
+            height: 35px;
+            margin-right: 8px;
+            border-radius: 2px;
+            flex-shrink: 0;
+            filter: brightness(0) invert(1);
+        }
+
+        .team:hover {
+            border-color: #1a1a1a;
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .team.winner {
+            font-weight: bold;
+            border-color: #1a1a1a;
+            box-shadow: 0 0 20px rgba(26, 26, 26, 0.4);
+        }
+
+        .team.champion {
+            font-weight: bold;
+            border-color: gold;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.3) 0%, rgba(255, 215, 0, 0.1) 100%) !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team.champion::after {
+            content: "🏆 CHAMPION";
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: gold;
+            color: #1a1a1a;
+            font-size: 0.6rem;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: bold;
+            transform: rotate(15deg);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .team.placeholder {
+            opacity: 0.5;
+            font-style: italic;
+            background: rgba(100, 100, 100, 0.3) !important;
+        }
+
+        .seed {
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-right: 8px;
+            min-width: 20px;
+            display: inline-block;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            line-height: 18px;
+            font-size: 0.8rem;
+        }
+
+        .team-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* Championship - Modified to be in-line with bracket */
+        .championship-round {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            position: relative;
+            width: 220px;
+        }
+
+        .championship-title {
+            text-align: center;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            font-weight: bold;
+            color: #1a1a1a;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 100%;
+        }
+
+        .final-matchup {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            width: 100%;
+            backdrop-filter: blur(5px);
+        }
+
+        /* SVG Lines */
+        .svg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bracket-line {
+            stroke: rgba(26, 26, 26, 0.6);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .bracket-container {
+                overflow-x: scroll;
+                padding: 20px;
+            }
+
+            .bracket {
+                min-width: 1000px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .bracket {
+                min-width: 900px;
+                height: 600px;
+            }
+
+            .round {
+                width: 180px;
+            }
+
+            .team {
+                padding: 6px 8px;
+                font-size: 0.85rem;
+            }
+
+            .team.champion::after {
+                font-size: 0.5rem;
+                padding: 1px 3px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>MARK STOLTE'S PLAYOFF PREDICTIONS</h1>
+            <div class="subtitle">2025 National Championship Bracket</div>
+        </header>
+
+        <div class="bracket-container">
+            <div class="bracket">
+                <!-- SVG for connecting lines -->
+                <svg class="svg-container" id="bracket-svg">
+                    <!-- Lines will be dynamically drawn here -->
+                </svg>
+
+                <!-- First Round -->
+                <div class="round" id="round-1">
+                    <div class="round-title">FIRST ROUND</div>
+                    <div class="matchups-container">
+                        <div class="matchup" data-game="1-1" data-next="2-1">
+                            <div class="team winner" data-seed="12" data-team="Boise St."
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/68.png"
+                                style="background: linear-gradient(90deg, #0033A0 80%, rgba(0, 51, 160, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/68.png"
+                                    alt="Boise St." onerror="this.style.display='none'">
+                                <span class="seed">12</span>
+                                <span class="team-name">Boise St.</span>
+                            </div>
+                            <div class="team" data-seed="5" data-team="Texas"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+                                style="background: linear-gradient(90deg, #BF5700 80%, rgba(191, 87, 0, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+                                    alt="Texas" onerror="this.style.display='none'">
+                                <span class="seed">5</span>
+                                <span class="team-name">Texas</span>
+                            </div>
+                        </div>
+
+                        <div class="matchup" data-game="1-2" data-next="2-2">
+                            <div class="team" data-seed="8" data-team="Michigan"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/130.png"
+                                style="background: linear-gradient(90deg, #00274C 80%, rgba(0, 39, 76, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/130.png"
+                                    alt="Michigan" onerror="this.style.display='none'">
+                                <span class="seed">8</span>
+                                <span class="team-name">Michigan</span>
+                            </div>
+                            <div class="team winner" data-seed="9" data-team="Ole Miss"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/145.png"
+                                style="background: linear-gradient(90deg, #CC092F 80%, rgba(204, 9, 47, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/145.png"
+                                    alt="Ole Miss" onerror="this.style.display='none'">
+                                <span class="seed">9</span>
+                                <span class="team-name">Ole Miss</span>
+                            </div>
+                        </div>
+
+                        <div class="matchup" data-game="1-3" data-next="2-3">
+                            <div class="team" data-seed="11" data-team="Arizona St."
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/9.png"
+                                style="background: linear-gradient(90deg, #990033 80%, rgba(153, 0, 51, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/9.png"
+                                    alt="Arizona St." onerror="this.style.display='none'">
+                                <span class="seed">11</span>
+                                <span class="team-name">Arizona St.</span>
+                            </div>
+                            <div class="team winner" data-seed="6" data-team="Clemson"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/228.png"
+                                style="background: linear-gradient(90deg, #F06014 80%, rgba(240, 96, 20, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/228.png"
+                                    alt="Clemson" onerror="this.style.display='none'">
+                                <span class="seed">6</span>
+                                <span class="team-name">Clemson</span>
+                            </div>
+                        </div>
+
+                        <div class="matchup" data-game="1-4" data-next="2-4">
+                            <div class="team winner" data-seed="7" data-team="Oregon"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/2483.png"
+                                style="background: linear-gradient(90deg, #20883F 80%, rgba(32, 136, 63, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/2483.png"
+                                    alt="Oregon" onerror="this.style.display='none'">
+                                <span class="seed">7</span>
+                                <span class="team-name">Oregon</span>
+                            </div>
+                            <div class="team" data-seed="10" data-team="Indiana"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/84.png"
+                                style="background: linear-gradient(90deg, #A90533 80%, rgba(169, 5, 51, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/84.png"
+                                    alt="Indiana" onerror="this.style.display='none'">
+                                <span class="seed">10</span>
+                                <span class="team-name">Indiana</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quarterfinals -->
+                <div class="round" id="round-2">
+                    <div class="round-title">QUARTERFINALS</div>
+                    <div class="matchups-container">
+                        <div class="matchup" data-game="2-1" data-next="3-1">
+                            <div class="team" data-seed="4" data-team="Alabama"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/333.png"
+                                style="background: linear-gradient(90deg, #A80532 80%, rgba(168, 5, 50, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/333.png"
+                                    alt="Alabama" onerror="this.style.display='none'">
+                                <span class="seed">4</span>
+                                <span class="team-name">Alabama</span>
+                            </div>
+                            <div class="team winner" data-seed="5" data-team="Texas"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+                                style="background: linear-gradient(90deg, #BF5700 80%, rgba(191, 87, 0, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+                                    alt="Texas" onerror="this.style.display='none'">
+                                <span class="seed">5</span>
+                                <span class="team-name">Texas</span>
+                            </div>
+                        </div>
+
+                        <div class="matchup" data-game="2-2" data-next="3-1">
+                            <div class="team winner" data-seed="1" data-team="Notre Dame"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+                                style="background: linear-gradient(90deg, #0C2340 80%, rgba(12, 35, 64, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+                                    alt="Notre Dame" onerror="this.style.display='none'">
+                                <span class="seed">1</span>
+                                <span class="team-name">Notre Dame</span>
+                            </div>
+                            <div class="team" data-seed="9" data-team="Ole Miss"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/145.png"
+                                style="background: linear-gradient(90deg, #CC092F 80%, rgba(204, 9, 47, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/145.png"
+                                    alt="Ole Miss" onerror="this.style.display='none'">
+                                <span class="seed">9</span>
+                                <span class="team-name">Ole Miss</span>
+                            </div>
+                        </div>
+
+                        <div class="matchup" data-game="2-3" data-next="3-2">
+                            <div class="team" data-seed="3" data-team="Penn St."
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/213.png"
+                                style="background: linear-gradient(90deg, #041E42 80%, rgba(4, 30, 66, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/213.png"
+                                    alt="Penn St." onerror="this.style.display='none'">
+                                <span class="seed">3</span>
+                                <span class="team-name">Penn St.</span>
+                            </div>
+                            <div class="team winner" data-seed="6" data-team="Clemson"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/228.png"
+                                style="background: linear-gradient(90deg, #F06014 80%, rgba(240, 96, 20, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/228.png"
+                                    alt="Clemson" onerror="this.style.display='none'">
+                                <span class="seed">6</span>
+                                <span class="team-name">Clemson</span>
+                            </div>
+                        </div>
+
+                        <div class="matchup" data-game="2-4" data-next="3-2">
+                            <div class="team winner" data-seed="2" data-team="Ohio St."
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/194.png"
+                                style="background: linear-gradient(90deg, #BB0000 80%, rgba(187, 0, 0, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/194.png"
+                                    alt="Ohio St." onerror="this.style.display='none'">
+                                <span class="seed">2</span>
+                                <span class="team-name">Ohio St.</span>
+                            </div>
+                            <div class="team" data-seed="7" data-team="Oregon"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/2483.png"
+                                style="background: linear-gradient(90deg, #20883F 80%, rgba(32, 136, 63, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/2483.png"
+                                    alt="Oregon" onerror="this.style.display='none'">
+                                <span class="seed">7</span>
+                                <span class="team-name">Oregon</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Semifinals -->
+                <div class="round" id="round-3">
+                    <div class="round-title">SEMIFINALS</div>
+                    <div class="matchups-container">
+                        <div class="matchup" data-game="3-1" data-next="4-1" style="margin: 60px 0;">
+                            <div class="team" data-seed="1" data-team="Notre Dame"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+                                style="background: linear-gradient(90deg, #0C2340 80%, rgba(12, 35, 64, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+                                    alt="Notre Dame" onerror="this.style.display='none'">
+                                <span class="seed">1</span>
+                                <span class="team-name">Notre Dame</span>
+                            </div>
+                            <div class="team winner" data-seed="5" data-team="Texas"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+                                style="background: linear-gradient(90deg, #BF5700 80%, rgba(191, 87, 0, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+                                    alt="Texas" onerror="this.style.display='none'">
+                                <span class="seed">5</span>
+                                <span class="team-name">Texas</span>
+                            </div>
+                        </div>
+
+                        <div class="matchup" data-game="3-2" data-next="4-1" style="margin: 60px 0;">
+                            <div class="team winner" data-seed="6" data-team="Clemson"
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/228.png"
+                                style="background: linear-gradient(90deg, #F06014 80%, rgba(240, 96, 20, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/228.png"
+                                    alt="Clemson" onerror="this.style.display='none'">
+                                <span class="seed">6</span>
+                                <span class="team-name">Clemson</span>
+                            </div>
+                            <div class="team" data-seed="2" data-team="Ohio St."
+                                data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/194.png"
+                                style="background: linear-gradient(90deg, #BB0000 80%, rgba(187, 0, 0, 0.4) 100%)">
+                                <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/194.png"
+                                    alt="Ohio St." onerror="this.style.display='none'">
+                                <span class="seed">2</span>
+                                <span class="team-name">Ohio St.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Championship - Now in-line with the bracket -->
+                <div class="championship-round" id="round-4">
+                    <div class="championship-title">NATIONAL CHAMPIONSHIP</div>
+                    <div class="matchup" data-game="4-1">
+                        <div class="team" data-seed="6" data-team="Clemson"
+                            data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/228.png"
+                            style="background: linear-gradient(90deg, #F06014 80%, rgba(240, 96, 20, 0.4) 100%)">
+                            <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/228.png"
+                                alt="Clemson" onerror="this.style.display='none'">
+                            <span class="seed">6</span>
+                            <span class="team-name">Clemson</span>
+                        </div>
+                        <div class="team winner champion" data-seed="5" data-team="Texas"
+                            data-logo="https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+                            style="background: linear-gradient(90deg, #BF5700 80%, rgba(191, 87, 0, 0.4) 100%)">
+                            <img class="team-logo" src="https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+                                alt="Texas" onerror="this.style.display='none'">
+                            <span class="seed">5</span>
+                            <span class="team-name">Texas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Mark Stolte's Playoff Predictions | 2025 Season | Texas defeats Clemson for the National Championship</p>
+        </footer>
+    </div>
+
+    <script>
+        // Team data with logos
+        const teamData = {
+            'Notre Dame': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/87.png', color: 'linear-gradient(90deg, #0C2340 80%, rgba(12, 35, 64, 0.4) 100%)', filter: 'none' },
+            'Ohio St.': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/194.png', color: 'linear-gradient(90deg, #BB0000 80%, rgba(187, 0, 0, 0.4) 100%)', filter: 'brightness(0) invert(1)' },
+            'Penn St.': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/213.png', color: 'linear-gradient(90deg, #041E42 80%, rgba(4, 30, 66, 0.4) 100%)', filter: 'none' },
+            'Alabama': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/333.png', color: 'linear-gradient(90deg, #A80532 80%, rgba(168, 5, 50, 0.4) 100%)' , filter: 'brightness(0) invert(1)' },
+            'Texas': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/251.png', color: 'linear-gradient(90deg, #BF5700 80%, rgba(191, 87, 0, 0.4) 100%)', filter: 'brightness(0) invert(1)' },
+            'Clemson': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/228.png', color: 'linear-gradient(90deg, #F06014 80%, rgba(240, 96, 20, 0.4) 100%)', filter: 'brightness(0) invert(1)' },
+            'Oregon': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/2483.png', color: 'linear-gradient(90deg, #20883F 80%, rgba(32, 136, 63, 0.4) 100%)', filter: 'brightness(0) invert(1)' },
+            'Michigan': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/130.png', color: 'linear-gradient(90deg, #00274C 80%, rgba(0, 39, 76, 0.4) 100%)', filter: 'none' },
+            'Ole Miss': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/145.png', color: 'linear-gradient(90deg, #CC092F 80%, rgba(204, 9, 47, 0.4) 100%)', filter: 'brightness(0) invert(1)' },
+            'Indiana': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/84.png', color: 'linear-gradient(90deg, #A90533 80%, rgba(169, 5, 51, 0.4) 100%)', filter: 'brightness(0) invert(1)' },
+            'Arizona St.': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/9.png', color: 'linear-gradient(90deg, #990033 80%, rgba(153, 0, 51, 0.4) 100%)', filter: 'none' },
+            'Boise St.': { logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/68.png', color: 'linear-gradient(90deg, #0033A0 80%, rgba(0, 51, 160, 0.4) 100%)', filter: 'none' }
+        };
+
+        function drawConnectingLines() {
+            const svg = document.getElementById('bracket-svg');
+            svg.innerHTML = ''; // Clear existing lines
+
+            const rounds = document.querySelectorAll('.round, .championship-round');
+
+            for (let i = 0; i < rounds.length - 1; i++) {
+                const currentRound = rounds[i];
+                const nextRound = rounds[i + 1];
+
+                const currentMatchups = currentRound.querySelectorAll('.matchup');
+                const nextMatchups = nextRound.querySelectorAll('.matchup');
+
+                currentMatchups.forEach((matchup, index) => {
+                    const currentRect = matchup.getBoundingClientRect();
+                    const containerRect = document.querySelector('.bracket').getBoundingClientRect();
+
+                    // Determine which next matchup this connects to
+                    const nextGame = matchup.dataset.next;
+                    const nextMatchup = document.querySelector(`[data-game="${nextGame}"]`);
+
+                    if (nextMatchup) {
+                        const nextRect = nextMatchup.getBoundingClientRect();
+
+                        // Calculate relative positions
+                        const x1 = currentRect.right - containerRect.left;
+                        const y1 = currentRect.top + currentRect.height / 2 - containerRect.top;
+                        const x2 = nextRect.left - containerRect.left;
+                        const y2 = nextRect.top + nextRect.height / 2 - containerRect.top;
+
+                        // Create connecting line with right angle
+                        const midX = x1 + (x2 - x1) / 2;
+
+                        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                        path.setAttribute('d', `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`);
+                        path.setAttribute('class', 'bracket-line');
+                        svg.appendChild(path);
+                    }
+                });
+            }
+        }
+
+        // Initialize the bracket
+        document.addEventListener('DOMContentLoaded', function () {
+            // Draw connecting lines after DOM is loaded
+            setTimeout(drawConnectingLines, 100);
+
+            // Redraw lines on window resize
+            window.addEventListener('resize', drawConnectingLines);
+        });
+
+    // Apply per-team logo filters dynamically
+    document.querySelectorAll(".team-logo").forEach(img => {
+        const teamName = img.alt; // matches "Notre Dame", "Texas", etc.
+        if (teamData[teamName] && teamData[teamName].filter) {
+            img.style.filter = teamData[teamName].filter;
+        }
+    });
+
+    </script>
+</body>
+
+</html>
